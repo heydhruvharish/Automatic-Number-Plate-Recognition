@@ -4,7 +4,7 @@ import cv2
 # - Crop the number plate detected by YOLO.
 # - Resize the cropped plate.
 # - Improve image quality before sending it to OCR.
-import easyocr
+from fast_plate_ocr import LicensePlateRecognizer
 # OCR is technology that extracts text from images.
 import numpy as np
 from ultralytics import YOLO
@@ -14,7 +14,7 @@ app=FastAPI(title="Vehicle number plate detector",version="1.0.0")
 
 # Load your trained detector and OCR reader once
 detector = YOLO("best.pt")
-reader = easyocr.Reader(["en"], gpu=False)  
+ocr_model = LicensePlateRecognizer("cct-s-v2-global-model")
 
 ALPHA_TO_NUM = {"O": "0", "Q": "0", "D": "0", "I": "1", "L": "1", "Z": "2", "S": "5", "B": "8"}
 NUM_TO_ALPHA = {"0": "O", "1": "I", "2": "Z", "5": "S", "8": "B"}
@@ -40,22 +40,6 @@ def normalize_plate(raw_text: str) -> str:
         cleaned = "".join(chars)
 
     return cleaned
-
-#3D Numpy array
-def preprocess_crop(crop: np.ndarray) -> np.ndarray:
-    
-    gray = cv2.cvtColor(crop, cv2.COLOR_BGR2GRAY) #Image converted to grayscale
-    # 1. fx=2.5 enlarges the width by 2.5 times, while fy=2.5 enlarges the height by 2.5 times.
-    # 2. cv2.INTER_CUBIC specifies the interpolation method, which calculates new pixel values 
-    # using nearby pixels to produce smoother enlargement.
-    upscaled = cv2.resize(gray, None, fx=2.5, fy=2.5, interpolation=cv2.INTER_CUBIC)
-    
-    #cv2.bilateralFilter() reduces unwanted noise (random variations in pixel values) in an image.
-    denoised = cv2.bilateralFilter(upscaled, 11, 17, 17)
-    
-    #CLAHE improves contrast, making characters easier to distinguish from the number plate background.
-    clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
-    return clahe.apply(denoised)
 
 #TESTING FUNCTION START
 def read_plates(image_path: str):
@@ -156,23 +140,24 @@ async def detect_plate(file: UploadFile = File(...)):
         if crop.size == 0:
             continue
         
-        processed = preprocess_crop(crop)
-        ocr_results = reader.readtext(
-            processed,
-            allowlist="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
-            detail=1,
-        )
-
-        ocr_results.sort(key=lambda item: (round(item[0][0][1] / 25), item[0][0][0]))
-        raw_text = "".join(item[1] for item in ocr_results)
-        
+        predictions = ocr_model.run(crop)
+        predictions = ocr_model.run(crop, return_confidence=True)
+        if predictions:
+            raw_text = predictions[0].plate
+            ocr_conf = (
+                float(np.mean(predictions[0].char_probs))
+                if predictions[0].char_probs is not None
+                else 0.0
+            )
+        else:
+            raw_text = ""
+            ocr_conf = 0.0
         plate_number = normalize_plate(raw_text)
-        ocr_conf = float(np.mean([item[2] for item in ocr_results])) if ocr_results else 0.0
         
         detections.append({
             "plateNumber": plate_number,
-            "detectionConfidence": round(float(box.conf[0]), 4),  #box.conf[0] is a PyTorch Tensor value
-            "ocrConfidence": round(ocr_conf, 4),
+            "rawText": raw_text,
+            "detectionConfidence": round(float(box.conf[0]), 4),
             "bbox": [x1, y1, x2, y2],
         })
         
