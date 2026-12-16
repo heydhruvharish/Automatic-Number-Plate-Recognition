@@ -113,18 +113,17 @@ async def detect_plate(file: UploadFile = File(...)):
         if crop.size == 0:
             continue
         
-        predictions = ocr_model.run(crop)
         predictions = ocr_model.run(crop, return_confidence=True)
         if predictions:
             raw_text = predictions[0].plate
-            ocr_conf = (
-                float(np.mean(predictions[0].char_probs))
-                if predictions[0].char_probs is not None
-                else 0.0
-            )
+            if predictions[0].char_probs is not None:
+                ocr_conf = float(np.mean(predictions[0].char_probs))
+            else:
+                ocr_conf = 0.0
         else:
             raw_text = ""
             ocr_conf = 0.0
+            
         plate_number = normalize_plate(raw_text)
         
         detections.append({
