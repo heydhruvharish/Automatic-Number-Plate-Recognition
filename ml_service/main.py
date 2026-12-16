@@ -16,8 +16,43 @@ app=FastAPI(title="Vehicle number plate detector",version="1.0.0")
 detector = YOLO("best.pt")
 ocr_model = LicensePlateRecognizer("cct-s-v2-global-model")
 
-ALPHA_TO_NUM = {"O": "0", "Q": "0", "D": "0", "I": "1", "L": "1", "Z": "2", "S": "5", "B": "8"}
-NUM_TO_ALPHA = {"0": "O", "1": "I", "2": "Z", "5": "S", "8": "B"}
+
+ALPHA_TO_NUM = {
+    "A": "1",
+    "B": "8",
+    "C": "0",
+    "D": "0",
+    "E": "3",
+    "F": "7",
+    "G": "6",
+    "H": "4",
+    "I": "1",
+    "J": "1",
+    "L": "1",
+    "O": "0",
+    "P": "9",
+    "Q": "0",
+    "R": "8",
+    "S": "5",
+    "T": "7",
+    "U": "0",
+    "Y": "4",
+    "Z": "2",
+}
+
+NUM_TO_ALPHA = {
+    "0": "U",
+    "1": "H",
+    "2": "Z",
+    "3": "E",
+    "4": "A",
+    "5": "S",
+    "6": "G",
+    "7": "T",
+    "8": "B",
+    "9": "P",
+}
+
 
 
 def normalize_plate(raw_text: str) -> str:
@@ -35,6 +70,9 @@ def normalize_plate(raw_text: str) -> str:
             chars[i] = NUM_TO_ALPHA.get(chars[i], chars[i])
         for i in (2, 3):  # District code must be digits
             chars[i] = ALPHA_TO_NUM.get(chars[i], chars[i])
+        # Middle positions -> Series code (must be letters)
+        for i in range(4, len(chars) - 4):
+            chars[i] = NUM_TO_ALPHA.get(chars[i], chars[i])
         for i in range(len(chars) - 4, len(chars)):  # Last 4 characters must be digits
             chars[i] = ALPHA_TO_NUM.get(chars[i], chars[i])
         cleaned = "".join(chars)
