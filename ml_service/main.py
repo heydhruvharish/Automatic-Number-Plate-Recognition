@@ -8,6 +8,9 @@ import easyocr
 # OCR is technology that extracts text from images.
 import numpy as np
 from ultralytics import YOLO
+from fastapi import FastAPI, File, HTTPException, UploadFile
+
+app=FastAPI(title="Vehicle number plate detector",version="1.0.0")
 
 # Load your trained detector and OCR reader once
 detector = YOLO("best.pt")
@@ -54,7 +57,7 @@ def preprocess_crop(crop: np.ndarray) -> np.ndarray:
     clahe = cv2.createCLAHE(clipLimit=2.0, tileGridSize=(8, 8))
     return clahe.apply(denoised)
 
-
+#TESTING FUNCTION START
 def read_plates(image_path: str):
     frame = cv2.imread(image_path) #NumPy array 
     if frame is None:
@@ -117,7 +120,64 @@ def read_plates(image_path: str):
 
         print(f"Plate #{idx + 1}: {plate_number} (raw: '{raw_text}')")
         print(f"  YOLO conf: {float(box.conf[0]):.2f} | OCR conf: {ocr_conf:.2f}")
+#TESTING FUNCTION END
 
+@app.get("/health")
+def heath_check():
+    return {"Status":"OK"}
 
-if __name__ == "__main__":
-    read_plates("test_car.jpg")
+# - File() tells FastAPI that the parameter should come from an uploaded file in the HTTP request.
+# - ... (Ellipsis) means this parameter is required.
+@app.post("/detect_plate")
+async def detect_plate(file: UploadFile = File(...)):
+    contents=await file.read()
+    np_arr=np.frombuffer(contents,np.uint8)  
+    frame=cv2.imdecode(np_arr,cv2.IMREAD_COLOR)
+    # cv2.IMREAD_COLOR forces OpenCV to standardize every upload into a 
+    # consistent (height, width, 3) NumPy array so the rest of the pipeline never crashes:
+    
+    if frame is None:
+        raise HTTPException(status_code=400, detail="Invalid or unreadable image file.")
+    
+    height, width, _ = frame.shape
+    results = detector.predict(frame, imgsz=640, conf=0.45, verbose=False)[0]
+    
+    detections = []
+    for box in results.boxes:
+        x1, y1, x2, y2 = map(int, box.xyxy[0])
+
+        pad_x = int((x2 - x1) * 0.05)
+        pad_y = int((y2 - y1) * 0.08)
+        crop = frame[
+            max(0, y1 - pad_y):min(height, y2 + pad_y),
+            max(0, x1 - pad_x):min(width, x2 + pad_x),
+        ]
+
+        if crop.size == 0:
+            continue
+        
+        processed = preprocess_crop(crop)
+        ocr_results = reader.readtext(
+            processed,
+            allowlist="ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789",
+            detail=1,
+        )
+
+        ocr_results.sort(key=lambda item: (round(item[0][0][1] / 25), item[0][0][0]))
+        raw_text = "".join(item[1] for item in ocr_results)
+        
+        plate_number = normalize_plate(raw_text)
+        ocr_conf = float(np.mean([item[2] for item in ocr_results])) if ocr_results else 0.0
+        
+        detections.append({
+            "plateNumber": plate_number,
+            "detectionConfidence": round(float(box.conf[0]), 4),  #box.conf[0] is a PyTorch Tensor value
+            "ocrConfidence": round(ocr_conf, 4),
+            "bbox": [x1, y1, x2, y2],
+        })
+        
+    return {
+        "imageWidth": width,
+        "imageHeight": height,
+        "detections": detections,
+    }
