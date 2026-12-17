@@ -20,3 +20,7 @@ OriginalData/
 TrainedModelFiles/
 data/
 *.zip
+
+*.idea/
+target/
+.idea/
