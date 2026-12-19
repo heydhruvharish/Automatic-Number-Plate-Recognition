@@ -5,8 +5,10 @@ import com.npd.backend_service.PlateDtos.PythonVisionResponse;
 import com.npd.backend_service.PlateDtos.ScanResult;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.io.ByteArrayResource;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.LinkedMultiValueMap;
 import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
@@ -72,9 +74,31 @@ public class PlateDetectionService {
         }
 
         //List for sending the received data to frontend
-        List<PlateDtos.PlateBoxResult> results=new ArrayList<>();
+        List<PlateBoxResult> results=new ArrayList<>();
         LocalDateTime now=LocalDateTime.now();
         LocalDateTime coolDownCutoff=now.minusSeconds(15);
 
+        for(PythonDetection det:visionResponse.detections()){
+            String normalizedPlate = det.plateNumber() != null ? det.plateNumber().trim() : "";
+            String originalPlate = det.rawText() != null ? det.rawText().trim() : "";
+
+            double detConf = det.detectionConfidence()!=null?det.detectionConfidence():0.0;
+            double ocrConf = det.ocrConfidence()!=null?det.ocrConfidence():0.0;
+            boolean saved = false;
+
+            if(!repository.existsRecently(normalizedPlate,coolDownCutoff,now)){
+                // .save() is provided by JpaRepository (Spring Data JPA).
+                repository.save(new PlateDetection(originalPlate,normalizedPlate,now));
+                saved=true;
+            }
+
+            results.add(new PlateBoxResult(normalizedPlate,detConf,ocrConf,det.bbox(),saved));
+        }
+        return new ScanResult(visionResponse.imageWidth(),visionResponse.imageHeight(),results);
+    }
+
+    @Transactional(readOnly = true)
+    public List<PlateDetection> getRecentDetection(){
+        return repository.findRecent(PageRequest.of(0,50));
     }
 }

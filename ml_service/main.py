@@ -130,6 +130,7 @@ async def detect_plate(file: UploadFile = File(...)):
             "plateNumber": plate_number,
             "rawText": raw_text,
             "detectionConfidence": round(float(box.conf[0]), 4),
+            "ocrConfidence": round(ocr_conf, 4),
             "bbox": [x1, y1, x2, y2],
         })
         
