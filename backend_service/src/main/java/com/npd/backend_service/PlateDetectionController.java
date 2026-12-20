@@ -11,7 +11,7 @@ import java.util.List;
 
 @RestController    //This controller can receive img and return the detection results(JSON).
 @RequestMapping("/api/plates")   //The base URL for all the endpoints inside this controller
-@CrossOrigin(origins = "http://localhost:3000") //Allow only from this frontend to send request
+@CrossOrigin(origins = "*") //Allow only from this frontend to send request
 public class PlateDetectionController {
     private final PlateDetectionService service;
 
