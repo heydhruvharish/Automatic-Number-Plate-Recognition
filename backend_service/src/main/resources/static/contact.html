@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <title>Contact — ANPR Live Scanner</title>
+  <link rel="stylesheet" href="css/styles.css" />
+  <link rel="stylesheet" href="css/contact.css" />
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Contact &amp; Info</h1>
+      <a href="index.html" class="back-link">&larr; Back to Scanner</a>
+    </header>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Get in Touch</h2>
+      </div>
+      <div class="contact-list">
+        <div class="contact-item">
+          <div class="contact-label">Email</div>
+          <a href="mailto:dhruvharish26@gmail.com" class="contact-value">
+            dhruvharish26@gmail.com
+          </a>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-label">Phone (Messages Only)</div>
+          <a href="sms:+918097008386" class="contact-value">+91 8097008386</a>
+          <div class="notice">Messages only — please do not call.</div>
+        </div>
+
+        <div class="contact-item">
+          <div class="contact-label">GitHub</div>
+          <a href="https://github.com/heydhruvharish" target="_blank" rel="noopener noreferrer" class="contact-value">
+            github.com/heydhruvharish
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>About This Project</h2>
+      </div>
+      <p class="about-text">
+        <strong>ANPR(Automatic number plate recognition) Live Scanner</strong> is a web-based vehicle number plate detection system
+        built by <strong>Dhruv Harish</strong>, a student at
+        <strong>Thadomal Shahani Engineering College (TSEC)</strong>. It runs a custom
+        <strong>YOLO11s</strong> model trained on <strong>1,156 images</strong> through a Python
+        FastAPI service, connected to a Java Spring Boot backend and MySQL database to detect,
+        read, and store unique plates right from a laptop or mobile browser.
+      </p>
+      <p class="about-text">
+        For more info, read the
+        <a href="https://github.com/heydhruvharish" target="_blank" rel="noopener noreferrer">README file available on GitHub</a>.
+      </p>
+    </section>
+
+    <section class="card">
+      <div class="section-head">
+        <h2>Future Updates</h2>
+      </div>
+      <p class="about-text">
+        The next major goal is adding a <strong>login system</strong> with
+        <strong>multi-tenant database support</strong>, giving every user their own isolated
+        storage space to save and view scanned number plates privately. All accounts will
+        continue sharing the same stateless FastAPI vision service, while the Spring Boot
+        backend keeps each user's detection history and cooldown tracking completely separate.
+      </p>
+    </section>
+  </div>
+</body>
+</html>

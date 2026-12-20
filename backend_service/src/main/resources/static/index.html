@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+    <title>ANPR Live Scanner</title>
+    <link rel="stylesheet" href="css/styles.css" />
+
+</head>
+<body>
+<div class="container">
+    <header>
+        <h1>ANPR Live Scanner</h1>
+        <div class="header-right">
+        <div id="statusBadge" class="status">Idle</div>
+        <a href="contact.html" class="contact-link">Contact</a>
+      </div>
+    </header>
+
+    <section class="card">
+        <div class="controls">
+            <button id="startBtn">Start Camera</button>
+            <button id="stopBtn" class="danger" disabled>Stop</button>
+            <button id="switchBtn" class="secondary" disabled>Switch Camera</button>
+            <label class="file-btn secondary" for="photoInput">Upload Photo</label>
+            <input id="photoInput" type="file" accept="image/*" />
+        </div>
+
+        <div class="viewer" id="viewer">
+            <div id="placeholder" class="placeholder">
+                Tap <strong>Start Camera</strong> for live detection or <strong>Upload Photo</strong> to test an image.
+            </div>
+            <video id="video" autoplay playsinline muted></video>
+            <img id="previewImg" alt="Uploaded vehicle preview" />
+            <canvas id="overlay"></canvas>
+        </div>
+
+        <div class="meta">
+            <div class="legend">
+                <span><span class="dot dot-saved"></span>Saved to DB</span>
+                <span><span class="dot dot-detected"></span>Detected (cooldown / short)</span>
+            </div>
+            <div id="metrics">Latency: — | Plates in frame: 0</div>
+        </div>
+    </section>
+
+    <section class="card">
+        <div class="section-head">
+            <h2>Recent Saved Plates</h2>
+            <button id="refreshBtn" class="secondary">Refresh</button>
+        </div>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                <tr>
+                    <th>#</th>
+                    <th>Normalized Plate</th>
+                    <th>Raw OCR</th>
+                    <th>Date</th>
+                    <th>Time</th>
+                </tr>
+                </thead>
+                <tbody id="platesBody">
+                <tr><td colspan="5" class="empty-row">Loading...</td></tr>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+<script src="js/app.js" defer></script>
+</body>
+</html>
