@@ -1,11 +1,13 @@
 # Python
 venv/
+.venv/
+env/
+ENV/
 __pycache__/
-*.pyc
-.env
-
-# Java
-target/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.ipynb_checkpoints/
 
 # IDE
 .idea/
@@ -21,6 +23,38 @@ TrainedModelFiles/
 data/
 *.zip
 
+
 *.idea/
 target/
 .idea/
+
+**/target/
+**/build/
+*.class
+*.war
+*.ear
+*.nar
+*.jar
+!**/.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
+
+.idea/
+*.iml
+*.iws
+*.ipr
+.vscode/
+.classpath
+.project
+.settings/
+.springBeans
+.factorypath
+.sts4-cache/
+
+.DS_Store
+Thumbs.db
+Desktop.ini
+~$*
+
+**/src/main/resources/application-local.properties
+**/src/main/resources/application.properties

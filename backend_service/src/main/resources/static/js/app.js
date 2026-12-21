@@ -1,3 +1,4 @@
+// JavaScript → Java (Spring Boot) → Python
 const video = document.getElementById("video");
 const previewImg = document.getElementById("previewImg");
 const overlay = document.getElementById("overlay");
@@ -186,6 +187,7 @@ function cleanupPreviewUrl() {
 }
 
 async function startCamera() {
+    //If camera is already running ,again clicking btn will lead to 2 cameras opening
     stopCamera();
     cleanupPreviewUrl();
 
@@ -197,6 +199,9 @@ async function startCamera() {
     const currentSessionId = ++sessionId;
     try {
         setStatus("Starting camera...");
+
+        // await tells JavaScript:
+        // Wait for this camera request to finish before executing the next line of this function.
         stream = await navigator.mediaDevices.getUserMedia({
             video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } },
             audio: false
@@ -206,7 +211,7 @@ async function startCamera() {
             stream.getTracks().forEach((t) => t.stop());
             return;
         }
-
+        //Show this live camera stream inside the HTML video element.
         video.srcObject = stream;
         await video.play();
 
