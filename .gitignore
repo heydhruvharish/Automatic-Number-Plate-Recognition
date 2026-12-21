@@ -57,3 +57,4 @@ Desktop.ini
 ~$*
 
 **/src/main/resources/application-local.properties
+ml_service/yolo26x.pt
