@@ -97,7 +97,12 @@ In production, the project runs as 3 services on Railway:
 
 ---
 
-## Usage
-1. Open the live app: https://automatic-number-plate-recognizer-a0564796.up.railway.app/
-2. Tap **Start Camera** (and grant camera permissions) or choose **Upload Photo**.
-3. Hold the camera steadily toward an Indian license plate to see the bounding box, normalized plate text, and saved entry under **Recent Saved Plates**.
+## Future Updates & Improvements
+- **Per-User Database:** Each user will have their own isolated database to store and manage their detected license plate records separately.
+- **Strict Access Control & Authentication:** Only authenticated, verified, and explicitly allowed/approved users will be permitted to log in and use the system.
+
+---
+
+## Author
+**Dhruv Harish**  
+Computer Engineering, TSEC (Mumbai)
